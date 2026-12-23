@@ -12,7 +12,7 @@ import { ingestionJobParamsSchema } from '../schemas/ingestion.schema';
 
 type PolygonPartExtended = PartFeatureProperties &
   Omit<z.infer<typeof polygonPartsPayloadSchema>, 'partsDataChunk'> & {
-    requestFeatureId: string;
+    requestFeatureId: string | string[];
     partId: string;
     ingestionDateUTC: Date;
     id: string;

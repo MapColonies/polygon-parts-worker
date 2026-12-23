@@ -24,10 +24,20 @@ export const manipulateFeatures = (findFeaturesResponse: FindPolygonPartsRespons
     const { requestFeatureId, ...restProperties } = feature.properties; // Extract & omit requestFeatureId
     const featureResolution = feature.properties.resolutionDegree;
 
-    const maxResolution = featureIdToMaxResolution.get(requestFeatureId);
-    if (maxResolution === undefined) {
-      throw new Error(`Feature: ${requestFeatureId} doesnt have set maxResolutionDegree`);
+    const requestFeatureIds = Array.isArray(requestFeatureId) ? requestFeatureId : [requestFeatureId];
+    if (requestFeatureIds.length === 0) {
+      throw new Error(`Polygon part: ${feature.properties.id} has no requestFeatureId`);
     }
+
+    const maxResolutions = requestFeatureIds.map((id) => {
+      const maxResolution = featureIdToMaxResolution.get(id);
+      if (maxResolution === undefined) {
+        throw new Error(`Feature: ${id} doesnt have set maxResolutionDegree`);
+      }
+      return maxResolution;
+    });
+
+    const maxResolution = Math.min(...maxResolutions);
 
     const resolutionDegree = Math.max(featureResolution, maxResolution);
     const resolutionMeter = calculateResMeterFromDegree(resolutionDegree);
